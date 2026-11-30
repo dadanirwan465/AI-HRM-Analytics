@@ -22,13 +22,16 @@ import shap
 import streamlit as st
 
 from security import make_password_hash, verify_password
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import StratifiedKFold, cross_validate, cross_val_predict
 
 # ==============================================================================
 # 0. KONFIGURASI APLIKASI
 # ==============================================================================
-APP_VERSION = "5.0"
+APP_VERSION = "5.1"
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DATA_CANDIDATES = [
     BASE_DIR / "data" / "Data Statistik deskriptif Gen Z.xlsx",
@@ -50,10 +53,14 @@ COLOR = {
     "line": "#E2E8F0",
 }
 RISK_COLORS = {"High Risk": COLOR["danger"], "Moderate Risk": COLOR["warning"], "Low Risk": COLOR["success"]}
-GSHEET_EXPORT_URL = (
-    "https://docs.google.com/spreadsheets/d/"
-    "1m3A1l4hdzHl2LvB5KF0dxWoGPzpaS1Bs_U4uXiivJ7c/export?format=xlsx"
-)
+# Sumber Google Sheets bersifat opsional dan TIDAK disimpan di kode.
+# Isi di .streamlit/secrets.toml pada bagian [data] (gsheet_export_url), atau lewat env HRM_GSHEET_EXPORT_URL.
+# Pastikan berkas sheet hanya dapat diakses akun yang berwenang.
+# (3) Kode item yang skornya perlu dibalik, mis. ["WLB_1"]. Kosong sampai kuesioner asli dikonfirmasi.
+REVERSE_ITEMS = []
+SCALE_MIN, SCALE_MAX = 1, 5
+MIN_ALPHA = 0.70
+MIN_ITEM_TOTAL = 0.30
 SURVEY_PUBLIC_URL = "https://dadanirwan465.github.io/GenZ_Pulse_Survei/"
 
 st.set_page_config(
@@ -230,6 +237,14 @@ def load_users():
 
 def demo_mode_enabled():
     return os.environ.get("HRM_DEMO_MODE", "0") == "1"
+
+
+def gsheet_export_url():
+    try:
+        url = st.secrets["data"]["gsheet_export_url"]
+    except Exception:
+        url = os.environ.get("HRM_GSHEET_EXPORT_URL", "")
+    return str(url).strip()
 
 
 def render_login_page(users):
@@ -653,8 +668,13 @@ def load_and_clean_data(uploaded_file=None):
         item_labels = {c: BASELINE_LABELS.get(c, c) for c in feature_cols}
 
     all_items = feature_cols + target_cols
+    for code in REVERSE_ITEMS:
+        if code in df.columns:
+            df[code] = SCALE_MIN + SCALE_MAX - pd.to_numeric(df[code], errors='coerce')  # skor = min + max - x
+    # Straightlining: jawaban identik di semua item (sama dengan skrip validasi_data.py)
+    straight = df[all_items].nunique(axis=1) == 1
     df['row_std'] = df[all_items].std(axis=1)
-    df_clean = df[df['row_std'] >= 0.25].copy().reset_index(drop=True)
+    df_clean = df[~straight].copy().reset_index(drop=True)
     removed_count = len(df) - len(df_clean)
 
     construct_means = {}
@@ -738,6 +758,97 @@ def train_model(df_clean, feature_cols):
     }
 
 
+@st.cache_resource(show_spinner="Membandingkan beberapa model...")
+def compare_models(df_clean, feature_cols):
+    X = df_clean[feature_cols]
+    y = df_clean["Target_HighRisk"]
+    if y.nunique() < 2:
+        return None
+    n_splits = min(5, int(y.value_counts().min()))
+    if n_splits < 2:
+        return None
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=RANDOM_STATE)
+    models = {
+        "Regresi logistik": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, random_state=RANDOM_STATE)),
+        "Random Forest (dipakai di dashboard)": RandomForestClassifier(
+            n_estimators=200, max_depth=5, min_samples_leaf=3 if len(df_clean) < 100 else 4, random_state=RANDOM_STATE),
+        "Gradient boosting": GradientBoostingClassifier(n_estimators=100, max_depth=2, random_state=RANDOM_STATE),
+    }
+    rows = []
+    for name, est in models.items():
+        res = cross_validate(est, X, y, cv=cv, scoring=["roc_auc", "f1", "precision", "recall"])
+        rows.append({
+            "Model": name,
+            "ROC-AUC": res["test_roc_auc"].mean(),
+            "SD AUC": res["test_roc_auc"].std(),
+            "F1": res["test_f1"].mean(),
+            "Precision": res["test_precision"].mean(),
+            "Recall": res["test_recall"].mean(),
+        })
+    return pd.DataFrame(rows), n_splits
+
+
+def render_model_comparison(ctx):
+    with st.container(border=True):
+        st.markdown("##### Perbandingan model (validasi silang yang sama)")
+        out = compare_models(ctx["df"], ctx["feature_cols"])
+        if out is None:
+            st.info("Perbandingan tidak tersedia: label hanya memiliki satu kelas atau data terlalu sedikit.")
+            return
+        table, n_splits = out
+        st.caption(f"{n_splits} lipatan stratified, tanpa penyetelan hiperparameter. Model dengan AUC tertinggi "
+                   "belum tentu layak dipakai; pertimbangkan juga kemudahan penjelasan.")
+        st.dataframe(table.round(3), hide_index=True, width="stretch")
+
+
+def cronbach_alpha(m):
+    """Cronbach alpha untuk DataFrame item (baris = responden, kolom = item). Sama dengan skrip validasi."""
+    k = m.shape[1]
+    if k < 2 or m.shape[0] < 3:
+        return float("nan")
+    total_var = m.sum(axis=1).var(ddof=1)
+    if total_var == 0 or np.isnan(total_var):
+        return float("nan")
+    item_var = m.var(ddof=1).sum()
+    return k / (k - 1) * (1 - item_var / total_var)
+
+
+def item_reliability(m):
+    rows = []
+    for col in m.columns:
+        rest = m.drop(columns=col)
+        citc = m[col].corr(rest.sum(axis=1)) if len(rest.columns) else float("nan")
+        aid = cronbach_alpha(rest) if len(rest.columns) >= 2 else float("nan")
+        rows.append({"Item": col, "Korelasi item-total": citc, "Alpha jika item dihapus": aid})
+    return pd.DataFrame(rows)
+
+
+def page_validitas(ctx):
+    df = ctx["df"]
+    page_header("Validitas & Reliabilitas", "Seberapa konsisten setiap konstruk?",
+                "Konsistensi internal (Cronbach alpha) dan korelasi item-total, dihitung pada responden valid setelah pembersihan.")
+    blocks = list(ctx["predictor_groups"].items()) + [("Turnover Intention", ctx["target_cols"])]
+    summary = []
+    for name, cols in blocks:
+        m = df[cols].astype(float)
+        alpha = cronbach_alpha(m)
+        rel = item_reliability(m)
+        weak = rel.loc[rel["Korelasi item-total"] < MIN_ITEM_TOTAL, "Item"].tolist()
+        summary.append({
+            "Konstruk": name,
+            "Jumlah item": len(cols),
+            "Cronbach alpha": round(alpha, 3) if alpha == alpha else None,
+            "Status": "Baik" if alpha == alpha and alpha >= MIN_ALPHA else "Perhatikan",
+            "Item korelasi rendah": ", ".join(weak) if weak else "-",
+        })
+        with st.expander(f"Detail item: {name}"):
+            st.dataframe(rel.round(3), hide_index=True, width="stretch")
+    st.markdown("#### Ringkasan per konstruk")
+    st.caption(f"Ambang: alpha ≥ {MIN_ALPHA:.2f} dan korelasi item-total ≥ {MIN_ITEM_TOTAL:.2f}.")
+    st.dataframe(pd.DataFrame(summary), hide_index=True, width="stretch")
+    st.caption("Item yang dibalik (REVERSE_ITEMS) sudah dihitung dalam arah skor yang dipakai model.")
+
+
 def predict_full(model_pkg, feature_frame):
     return float(model_pkg["model"].predict_proba(feature_frame)[0, 1])
 
@@ -753,10 +864,15 @@ def page_beranda(ctx):
     cm = list(ctx["construct_means"].items())
     page_header(
         ctx["mode_badge"],
-        "Early Warning Turnover Gen Z",
+        "Early Warning Risiko Turnover Intention Gen Z",
         "Pantau pengalaman kerja Gen Z secara berkala: kenali pendorong risiko keluar, lalu rancang intervensi yang tepat sasaran.",
     )
     st.caption(ctx["schema_label"])
+    if ctx["schema_mode"] != "FULL_PROPOSAL":
+        st.warning(
+            "Dataset ini memakai skema V1–V4, bukan skema proposal (FK, WLB, KK, KO, MW → TI). "
+            "Meaningful work sebagai mediator tidak tersedia pada skema ini. Pemetaan V1–V4 perlu dikonfirmasi tim peneliti."
+        )
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
@@ -1235,6 +1351,8 @@ def page_metodologi(ctx):
     with c4:
         kpi("Recall", f"{m['recall']:.3f}", "validasi silang", "🛡️", "info")
 
+    render_model_comparison(ctx)
+
     with st.container(border=True):
         st.markdown(f"""
 ##### Data dan label
@@ -1252,6 +1370,7 @@ def page_metodologi(ctx):
 - Turnover intention adalah niat yang dilaporkan sendiri, bukan turnover aktual dari data HRIS.
 - Arah pernyataan item V1_8 (berlabel reverse) perlu dikonfirmasi ulang terhadap kuesioner asli.
 - Gunakan hasil untuk merancang intervensi kelompok, bukan untuk menilai atau memberhentikan individu.
+- Item yang skornya dibalik: {', '.join(REVERSE_ITEMS) if REVERSE_ITEMS else 'belum ada, menunggu konfirmasi kuesioner asli'}.
 """)
 
     with st.container(border=True):
@@ -1291,7 +1410,7 @@ def main():
     display_name = st.session_state.get("display_name", "Pengguna")
     is_admin = role == "admin"
     admin_pages = ["🏠 Beranda", "📊 Ringkasan Populasi", "🚨 Watchlist Early Warning", "🔍 Diagnosis Individu",
-                   "🎛️ Simulator Kebijakan", "📝 Asesmen Mandiri", "📘 Metodologi & Etika"]
+                   "🎛️ Simulator Kebijakan", "📝 Asesmen Mandiri", "🧪 Validitas & Reliabilitas", "📘 Metodologi & Etika"]
     user_pages = ["📝 Asesmen Mandiri", "📘 Tentang Asesmen"]
     uploaded_file = None
 
@@ -1321,13 +1440,11 @@ def main():
         threshold = 0.50
         if is_admin:
             st.markdown("##### Sumber data")
-            source_mode = st.radio(
-                "Pilih sumber data",
-                ["Dataset Bawaan", "Live Google Sheets", "Unggah Excel (.xlsx)"],
-                label_visibility="collapsed",
-            )
+            gsheet_url = gsheet_export_url()
+            source_opts = ["Dataset Bawaan"] + (["Live Google Sheets"] if gsheet_url else []) + ["Unggah Excel (.xlsx)"]
+            source_mode = st.radio("Pilih sumber data", source_opts, label_visibility="collapsed")
             if source_mode == "Live Google Sheets":
-                uploaded_file = GSHEET_EXPORT_URL
+                uploaded_file = gsheet_url
                 if st.button("🔄 Segarkan Data Cloud", width="stretch"):
                     st.cache_data.clear()
                     st.rerun()
@@ -1391,6 +1508,8 @@ def main():
         "item_labels": data_pkg["item_labels"],
         "predictor_groups": data_pkg["predictor_groups"],
         "construct_means": data_pkg["construct_means"],
+        "target_cols": data_pkg["target_cols"],
+        "schema_mode": data_pkg["schema_mode"],
         "removed": data_pkg["removed"],
         "schema_label": data_pkg["schema_label"],
         "mode_badge": "Model penuh proposal aktif" if data_pkg["schema_mode"] == "FULL_PROPOSAL"
@@ -1404,6 +1523,7 @@ def main():
         "🔍 Diagnosis Individu": page_diagnosis,
         "🎛️ Simulator Kebijakan": page_simulator,
         "📝 Asesmen Mandiri": page_asesmen,
+        "🧪 Validitas & Reliabilitas": page_validitas,
         "📘 Metodologi & Etika": page_metodologi,
     }
     if is_admin:

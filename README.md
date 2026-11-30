@@ -122,7 +122,7 @@ Uji mencakup: password salah ditolak, login admin dan karyawan, semua halaman ad
 
 - Dataset bawaan: `data/Data Statistik deskriptif Gen Z.xlsx` (skema baseline V1 sampai V4).
 - Template: `data/Template_Survei_Full_Model_GenZ.xlsx` (skema lengkap FK, WLB, KK, KO, MW, TI). **Berisi data contoh sintetis**, sehingga metrik akurasinya tidak bermakna.
-- Responden dengan jawaban seragam di semua item (straightlining) dikeluarkan otomatis.
+- Responden dengan jawaban identik di semua item (straightlining) dikeluarkan otomatis, sama dengan skrip validasi.
 - Label High Risk: rata-rata turnover intention > 3,0. Ambang ini perlu dikaji ulang oleh tim peneliti.
 
 ## Metodologi singkat
@@ -159,5 +159,5 @@ Uji mencakup: password salah ditolak, login admin dan karyawan, semua halaman ad
 
 1. **Arah item V1_8.** Skema menandai item ini sebagai reverse dan simulator membalik nilainya. Uji validasi data sebelumnya justru menunjukkan alpha komitmen turun ketika item ini dibalik. Arah ini perlu dikonfirmasi ke kuesioner asli.
 2. **Ambang label High Risk (3,0).** Perlu dasar teoretis atau pertimbangan dari tim.
-3. **Penghapusan straightlining.** Aplikasi memakai aturan standar deviasi baris < 0,25 (menghapus 4 responden). Skrip validasi memakai jawaban identik di semua item (3 responden). Sebaiknya satu aturan saja yang dipakai di seluruh analisis.
+3. **Penghapusan straightlining.** Sudah disatukan: aplikasi dan skrip validasi sama-sama memakai jawaban identik di semua item.
 4. **Data bersama.** Unggahan admin hanya berlaku di sesinya. Jika tim ingin satu dataset untuk semua admin, diperlukan penyimpanan terpusat.
