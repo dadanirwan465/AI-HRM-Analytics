@@ -991,29 +991,65 @@ def page_simulator(ctx):
     mean_abs = np.abs(model_pkg["shap_vals"]).mean(axis=0)
     top6 = [feature_cols[i] for i in np.argsort(mean_abs)[::-1][:6]]
 
+    for c in top6:
+        st.session_state.setdefault(f"sim_{sim_id}_{c}", int(sim_row[c]))
+
     st.markdown("**Skenario cepat**")
     b1, b2, b3 = st.columns(3)
     if b1.button("↩️ Kembali ke data aktual", width="stretch"):
         for c in top6:
             st.session_state[f"sim_{sim_id}_{c}"] = int(sim_row[c])
+        st.rerun()
     if b2.button("📈 Intervensi moderat (+1)", width="stretch"):
         for c in top6:
             if c == "V1_8":
                 st.session_state[f"sim_{sim_id}_{c}"] = max(1, int(sim_row[c]) - 1)
             else:
                 st.session_state[f"sim_{sim_id}_{c}"] = min(5, int(sim_row[c]) + 1)
+        st.rerun()
     if b3.button("🚀 Intervensi optimal (skor 5)", width="stretch"):
         for c in top6:
             st.session_state[f"sim_{sim_id}_{c}"] = 1 if c == "V1_8" else 5
+        st.rerun()
+
+    likert_meta = [
+        (1, "😟", "Sangat Tidak Setuju"),
+        (2, "🙁", "Tidak Setuju"),
+        (3, "😐", "Netral"),
+        (4, "🙂", "Setuju"),
+        (5, "🤩", "Sangat Setuju"),
+    ]
 
     with st.container(border=True):
-        sliders_col = st.columns(2)
+        st.caption("Klik kartu emosi (1–5) pada tiap indikator untuk menguji skenario intervensi.")
         sim_inputs = {c: int(sim_row[c]) for c in feature_cols}
+        grid_cols = st.columns(2)
         for i, code in enumerate(top6):
             key = f"sim_{sim_id}_{code}"
-            default_v = st.session_state.get(key, int(sim_row[code]))
-            with sliders_col[i % 2]:
-                sim_inputs[code] = st.slider(item_labels[code], min_value=1, max_value=5, value=default_v, key=key)
+            cur_v = int(st.session_state.get(key, int(sim_row[code])))
+            with grid_cols[i % 2]:
+                with st.container(border=True):
+                    st.markdown(
+                        f"<div class='item-prompt'>{item_labels[code]}</div>",
+                        unsafe_allow_html=True,
+                    )
+                    cols_5 = st.columns(5)
+                    for opt_val, emoji_icon, opt_desc in likert_meta:
+                        is_sel = cur_v == opt_val
+                        with cols_5[opt_val - 1]:
+                            if st.button(
+                                f"{emoji_icon} {opt_val}",
+                                key=f"sim_lk_{sim_id}_{code}_{opt_val}",
+                                type="primary" if is_sel else "secondary",
+                                width="stretch",
+                            ):
+                                st.session_state[key] = opt_val
+                                st.rerun()
+                            st.markdown(
+                                f"<div class='likert-caption'>{opt_desc}</div>",
+                                unsafe_allow_html=True,
+                            )
+            sim_inputs[code] = int(st.session_state.get(key, int(sim_row[code])))
 
     new_prob = predict_full(model_pkg, pd.DataFrame([sim_inputs])[feature_cols].astype(float))
     delta = new_prob - base_prob
