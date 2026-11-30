@@ -604,7 +604,7 @@ def generate_full_template_excel():
         df_mapping.to_excel(writer, sheet_name='Pemetaan_Konstruk', index=False)
     return buffer.getvalue()
 
-@st.cache_data
+@st.cache_data(ttl=60)
 def load_and_clean_data(uploaded_file=None):
     if uploaded_file is None and default_data_path() is None:
         raise FileNotFoundError("Data bawaan tidak ditemukan di folder data/.")
