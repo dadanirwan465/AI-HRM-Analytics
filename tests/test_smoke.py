@@ -8,8 +8,12 @@ from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parent.parent / "app_hr_analytics.py")
 ADMIN_PAGES = ["🏠 Beranda", "📊 Ringkasan Populasi", "🚨 Watchlist Early Warning", "🔍 Diagnosis Individu",
-               "🎛️ Simulator Kebijakan", "📝 Asesmen Mandiri", "📘 Metodologi & Etika"]
+               "🎛️ Simulator Kebijakan", "📝 Asesmen Mandiri", "🧪 Validitas & Reliabilitas", "📘 Metodologi & Etika"]
 USER_PAGES = ["📝 Asesmen Mandiri", "📘 Tentang Asesmen"]
+
+
+def _menu(at):
+    return next(r for r in at.sidebar.radio if r.label == "Menu")
 
 
 def _login(at, role_label, username, password):
@@ -35,7 +39,7 @@ def test_admin_pages_render(monkeypatch):
     _login(at, "Admin HR / Peneliti", "admin", "admin123")
     assert not at.exception, [e.value for e in at.exception]
     for page in ADMIN_PAGES:
-        at.sidebar.radio[0].set_value(page)
+        _menu(at).set_value(page)
         at.run(timeout=300)
         assert not at.exception, (page, [e.value for e in at.exception])
 
@@ -46,7 +50,7 @@ def test_user_pages_render(monkeypatch):
     _login(at, "Karyawan Gen Z", "user", "user123")
     assert not at.exception, [e.value for e in at.exception]
     for page in USER_PAGES:
-        at.sidebar.radio[0].set_value(page)
+        _menu(at).set_value(page)
         at.run(timeout=300)
         assert not at.exception, (page, [e.value for e in at.exception])
 
