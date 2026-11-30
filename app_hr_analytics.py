@@ -50,6 +50,11 @@ COLOR = {
     "line": "#E2E8F0",
 }
 RISK_COLORS = {"High Risk": COLOR["danger"], "Moderate Risk": COLOR["warning"], "Low Risk": COLOR["success"]}
+GSHEET_EXPORT_URL = (
+    "https://docs.google.com/spreadsheets/d/"
+    "1m3A1l4hdzHl2LvB5KF0dxWoGPzpaS1Bs_U4uXiivJ7c/export?format=xlsx"
+)
+SURVEY_PUBLIC_URL = "https://dadanirwan465.github.io/GenZ_Pulse_Survei/"
 
 st.set_page_config(
     page_title=f"AI-HRM Analytics v{APP_VERSION}",
@@ -58,11 +63,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-GSHEET_EXPORT_URL = (
-    "https://docs.google.com/spreadsheets/d/"
-    "1m3A1l4hdzHl2LvB5KF0dxWoGPzpaS1Bs_U4uXiivJ7c/export?format=xlsx"
-)
-SURVEY_PUBLIC_URL = "https://dadanirwan465.github.io/GenZ_Pulse_Survei/"  # Ganti dengan URL Netlify/GitHub Pages Anda
 # ==============================================================================
 # 1. GAYA VISUAL (CSS)
 # ==============================================================================
@@ -136,35 +136,40 @@ section[data-testid="stSidebar"] .stButton > button:hover { background: rgba(255
 .rec .rec-strategy { font-weight: 700; color: var(--primary); font-size: 0.92rem; }
 .rec .rec-desc { color: #334155; font-size: 0.9rem; margin: 4px 0 0 0; }
 
+
+/* Wizard & Likert Cards */
+.wizard-bar { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px 18px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+.wizard-meta { display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.85rem; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.wizard-pct { color: var(--primary); font-weight: 800; }
+.construct-badge { display: inline-block; background: #EEF2FF; color: #4338CA;
+  font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px; }
+.item-code { display: inline-block; background: #F1F5F9; color: #475569; font-weight: 800;
+  font-size: 0.78rem; padding: 2px 8px; border-radius: 6px; margin-right: 6px; }
+.item-prompt { font-weight: 700; color: var(--ink); font-size: 0.96rem; margin-bottom: 10px; line-height: 1.4; }
+.likert-caption { font-size: 0.74rem; color: var(--muted); text-align: center; margin-top: -4px; line-height: 1.25; }
+
 /* Login */
-.login-brand { text-align: center; margin: 4vh 0 16px 0; }
-.login-brand .login-title { font-size: 1.15rem; font-weight: 800; color: #14365F; margin-top: 14px; letter-spacing: -0.01em; }
-.login-brand h2 { margin: 4px 0 2px 0; }
-.login-brand .team { margin-top: 14px; font-size: 0.86rem; color: #0F172A; line-height: 1.45; }
 .st-key-login_box .stFormSubmitButton > button { background: #14365F; border: none; color: #FFFFFF; }
 .st-key-login_box .stFormSubmitButton > button:hover { background: #0C2448; color: #FFFFFF; }
 .st-key-login_box .stFormSubmitButton > button:focus:not(:active) { border-color: #0C2448; }
 .login-hero { background: linear-gradient(160deg, #14365F 0%, #0C2448 100%); color: #FFFFFF;
-  border-radius: 18px; padding: 28px 30px; box-shadow: 0 10px 30px rgba(12,36,72,0.18); margin-top: 0; }
-.login-hero { text-align: center; }
-.login-hero .hero-center { display: flex; flex-direction: column; align-items: center; }
-.login-hero img.hero-logo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
-  background: #FFFFFF; box-shadow: 0 0 0 4px rgba(255,255,255,0.18); display: block; margin: 0; }
-.login-hero .hero-inst { margin-top: 14px; font-size: 1.05rem; font-weight: 800; color: #FFFFFF; letter-spacing: 0.01em; }
-.login-hero .hero-fak { margin-top: 2px; font-size: 0.9rem; font-weight: 600; color: #CBD5E1; letter-spacing: 0.06em; }
-.login-hero .team { width: 100%; }
-.login-hero h2 { color: #FFFFFF !important; margin: 14px 0 4px 0; }
-.login-hero .login-title { color: #9FD8FF; font-size: 1.05rem; font-weight: 800; margin-top: 20px; }
-.login-hero .muted { color: #CBD5E1 !important; }
-.login-hero .team { margin-top: 18px; color: #E2E8F0; font-size: 0.9rem; line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 14px; }
+  border-radius: 18px; padding: 28px 30px; box-shadow: 0 10px 30px rgba(12,36,72,0.18); margin-top: 0;
+  text-align: center; }
+.login-hero img { width: 112px; height: 112px; object-fit: cover; background: #FFFFFF;
+  border-radius: 50%; padding: 4px; display: block; margin: 0 auto;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.22); }
+.login-hero .univ-name { color: #FFFFFF; font-size: 1.08rem; font-weight: 800; margin-top: 12px; letter-spacing: 0.01em; }
+.login-hero .univ-fac { color: #BAE6FD; font-size: 0.84rem; font-weight: 600; margin-top: 2px; }
+.login-hero h2 { color: #FFFFFF !important; margin: 12px 0 4px 0; text-align: center; }
+.login-hero .login-title { color: #9FD8FF; font-size: 1.02rem; font-weight: 800; margin-top: 14px; }
+.login-hero .muted { color: #CBD5E1 !important; text-align: center; }
+.login-hero .team { margin-top: 18px; color: #E2E8F0; font-size: 0.9rem; line-height: 1.5;
+  border-top: 1px solid rgba(255,255,255,0.18); padding-top: 14px; text-align: center; }
 .login-hero .team b { color: #FFFFFF; }
 .login-hero .team span { color: #CBD5E1 !important; }
 .login-wrap { max-width: 460px; margin: 4vh auto 0 auto; }
-.login-brand { text-align: center; margin-bottom: 14px; }
-.login-brand .logo { width: 64px; height: 64px; border-radius: 18px; display: inline-flex; align-items: center;
-  justify-content: center; font-size: 1.9rem; background: linear-gradient(120deg, #4F46E5, #0EA5E9); color: #FFF;
-  box-shadow: 0 10px 24px rgba(79,70,229,0.35); }
-.login-brand h2 { margin: 10px 0 2px 0; }
 
 div[data-testid="stMetric"] { background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
 .stButton > button, .stDownloadButton > button { border-radius: 12px; font-weight: 600; }
@@ -232,22 +237,20 @@ def render_login_page(users):
     st.session_state.setdefault("locked_until", 0.0)
     left, right = st.columns([1.15, 1], gap="large")
     team_html = "".join(
-        f'<div style="margin:2px 0;"><b>{name}</b><br><span class="muted" style="font-size:0.8rem;">{role}</span></div>'
+        f'<div style="margin:4px 0;"><b>{name}</b><br><span class="muted" style="font-size:0.8rem;">{role}</span></div>'
         for name, role in RESEARCH_TEAM
     )
     with left:
         st.markdown(
             f"""
             <div class="login-hero">
-              <div class="hero-center">
-                <img class="hero-logo" src="{logo_data_uri()}" alt="Logo UM Indonesia"/>
-                <div class="hero-inst">Universitas Muhammadiyah Indonesia</div>
-                <div class="hero-fak">FEB - FTST - FPKH</div>
-                <div class="login-title">Hibah Penelitian Kolaboratif Tahun 2026</div>
-                <h2>AI-HRM Analytics</h2>
-                <div class="muted">Sistem early warning turnover karyawan Generasi Z</div>
-                <div class="team">{team_html}</div>
-              </div>
+              <img src="{logo_data_uri()}" alt="Logo Universitas Muhammadiyah Indonesia"/>
+              <div class="univ-name">Universitas Muhammadiyah Indonesia</div>
+              <div class="univ-fac">FEB - FTST - FPKH</div>
+              <div class="login-title">Hibah Penelitian Kolaboratif Tahun 2026</div>
+              <h2>AI-HRM Analytics</h2>
+              <div class="muted">Sistem early warning turnover karyawan Generasi Z</div>
+              <div class="team">{team_html}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -604,11 +607,17 @@ def generate_full_template_excel():
         df_mapping.to_excel(writer, sheet_name='Pemetaan_Konstruk', index=False)
     return buffer.getvalue()
 
+import urllib.request
+
 @st.cache_data(ttl=60)
 def load_and_clean_data(uploaded_file=None):
     if uploaded_file is None and default_data_path() is None:
         raise FileNotFoundError("Data bawaan tidak ditemukan di folder data/.")
-    xls = pd.ExcelFile(uploaded_file if uploaded_file is not None else default_data_path())
+    source = uploaded_file if uploaded_file is not None else default_data_path()
+    if isinstance(source, str) and source.startswith(("http://", "https://")):
+        with urllib.request.urlopen(source, timeout=20) as resp:
+            source = io.BytesIO(resp.read())
+    xls = pd.ExcelFile(source)
     preferred_sheets = ['Data_Survei_GenZ', 'book tabulasi (hanya Gen Z)']
     sheet = next((s for s in preferred_sheets if s in xls.sheet_names), xls.sheet_names[0])
     df = pd.read_excel(xls, sheet_name=sheet)
@@ -1033,35 +1042,112 @@ def page_asesmen(ctx):
     model_pkg, thr = ctx["model"], ctx["threshold"]
     feature_cols, item_labels, pg = ctx["feature_cols"], ctx["item_labels"], ctx["predictor_groups"]
     explainer = model_pkg["explainer"]
-    page_header("Asesmen Mandiri", "Refleksi pengalaman kerja Anda",
-                "Jawab setiap pernyataan sesuai kondisi Anda saat ini. Hasil bersifat refleksi pribadi dan tidak disimpan.")
-    st.caption("Skala: 1 = Sangat tidak setuju · 2 = Tidak setuju · 3 = Netral · 4 = Setuju · 5 = Sangat setuju")
+    page_header(
+        "Asesmen Mandiri",
+        "Refleksi pengalaman kerja Anda",
+        "Jawab setiap pernyataan per bagian sesuai kondisi Anda saat ini. Hasil bersifat refleksi pribadi dan tidak disimpan.",
+    )
 
-    with st.form("form_asesmen"):
-        answers = {}
-        for g_name, g_cols in pg.items():
-            st.markdown(f"##### {g_name}")
-            cols_ui = st.columns(2)
-            for i, code in enumerate(g_cols):
-                with cols_ui[i % 2]:
-                    answers[code] = st.select_slider(item_labels[code], options=[1, 2, 3, 4, 5], value=4,
-                                                     key=f"form_{code}")
-            st.markdown("<hr style='margin:0.6rem 0;border-color:#EEF2F7;'>", unsafe_allow_html=True)
-        submitted = st.form_submit_button("Lihat hasil refleksi", type="primary", width="stretch")
+    groups = list(pg.items())
+    total_steps = len(groups) + 1
+    st.session_state.setdefault("wizard_step", 0)
+    st.session_state.setdefault("wizard_answers", {})
 
-    if not submitted:
+    for code in feature_cols:
+        st.session_state["wizard_answers"].setdefault(code, 4)
+
+    step = min(max(0, int(st.session_state["wizard_step"])), total_steps - 1)
+    st.session_state["wizard_step"] = step
+    pct = int(round(((step + 1) / total_steps) * 100))
+
+    if step < len(groups):
+        g_name, g_cols = groups[step]
+        step_label = f"Langkah {step + 1} dari {total_steps} • {g_name}"
+    else:
+        step_label = f"Langkah {total_steps} dari {total_steps} • Hasil Refleksi & Profil"
+
+    st.markdown(
+        f"""
+        <div class="wizard-bar">
+          <div class="wizard-meta">
+            <span>{step_label}</span>
+            <span class="wizard-pct">{pct}%</span>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.progress(pct / 100.0)
+
+    likert_meta = [
+        (1, "😟", "Sangat Tidak Setuju"),
+        (2, "🙁", "Tidak Setuju"),
+        (3, "😐", "Netral"),
+        (4, "🙂", "Setuju"),
+        (5, "🤩", "Sangat Setuju"),
+    ]
+
+    if step < len(groups):
+        g_name, g_cols = groups[step]
+        with st.container(border=True):
+            st.markdown(f"<span class='construct-badge'>Bagian {step + 1} dari {len(groups)}</span>", unsafe_allow_html=True)
+            st.markdown(f"### {g_name}")
+            st.caption("Pilih salah satu kartu skala 1–5 yang paling menggambarkan kondisi Anda saat ini.")
+
+            for code in g_cols:
+                raw_label = item_labels[code]
+                prompt_text = raw_label.split(": ", 1)[1] if ": " in raw_label else raw_label
+                cur_val = int(st.session_state["wizard_answers"].get(code, 4))
+
+                with st.container(border=True):
+                    st.markdown(
+                        f"<div class='item-prompt'><span class='item-code'>{code}</span>{prompt_text}</div>",
+                        unsafe_allow_html=True,
+                    )
+                    cols_5 = st.columns(5)
+                    for opt_val, emoji_icon, opt_desc in likert_meta:
+                        is_sel = cur_val == opt_val
+                        btn_label = f"{emoji_icon} {opt_val}"
+                        with cols_5[opt_val - 1]:
+                            if st.button(
+                                btn_label,
+                                key=f"lk_{step}_{code}_{opt_val}",
+                                type="primary" if is_sel else "secondary",
+                                width="stretch",
+                            ):
+                                st.session_state["wizard_answers"][code] = opt_val
+                                st.rerun()
+                            st.markdown(
+                                f"<div class='likert-caption'>{opt_desc}</div>",
+                                unsafe_allow_html=True,
+                            )
+
+        nav_l, nav_mid, nav_r = st.columns([1, 1.5, 1])
+        with nav_l:
+            if step > 0:
+                if st.button("← Sebelumnya", key="wiz_prev", width="stretch"):
+                    st.session_state["wizard_step"] = step - 1
+                    st.rerun()
+        with nav_r:
+            is_last_q = step == len(groups) - 1
+            next_label = "🚀 Lihat Hasil Refleksi" if is_last_q else "Lanjut Bagian Berikutnya →"
+            if st.button(next_label, key="wiz_next", type="primary", width="stretch"):
+                st.session_state["wizard_step"] = step + 1
+                st.rerun()
         return
 
-    input_df = pd.DataFrame([answers])[feature_cols].astype(float)
+    input_df = pd.DataFrame([st.session_state["wizard_answers"]])[feature_cols].astype(float)
     p_new = predict_full(model_pkg, input_df)
     cat = risk_category(p_new, thr)
     label_id = {"High Risk": "Risiko tinggi", "Moderate Risk": "Risiko sedang", "Low Risk": "Risiko rendah"}[cat]
     box_cls = {"High Risk": "result-high", "Moderate Risk": "result-mod", "Low Risk": "result-ok"}[cat]
+
     st.markdown(
         f"<div class='result-box {box_cls}'>"
         f"Indeks kerentanan turnover: {p_new*100:.1f}% · {label_id}</div>",
         unsafe_allow_html=True,
     )
+
     g_col, t_col = st.columns([1, 1.3])
     with g_col:
         st.plotly_chart(gauge(p_new, thr, "Indeks kerentanan"), width="stretch")
@@ -1076,10 +1162,26 @@ def page_asesmen(ctx):
             for i in order:
                 code = feature_cols[i]
                 title_rec, desc_rec = INTERVENTION_RULES.get(
-                    code, (f"Refleksikan {item_labels[code]}", "Diskusikan aspek ini dengan atasan atau rekan kerja."))
+                    code, (f"Refleksikan {item_labels[code]}", "Diskusikan aspek ini dengan atasan atau rekan kerja."),
+                )
                 st.markdown(f"**{item_labels[code]}** (skor Anda {int(input_df.iloc[0][code])}/5)  \n{title_rec}")
-    st.caption("Hasil ini bukan diagnosis dan tidak digunakan untuk keputusan kepegawaian. "
-               "Bila Anda merasa tertekan, bicarakan dengan atasan, HR, atau profesional kesehatan mental.")
+
+    act_l, act_r = st.columns(2)
+    with act_l:
+        if st.button("← Ubah Jawaban Bagian Terakhir", key="wiz_back_last", width="stretch"):
+            st.session_state["wizard_step"] = len(groups) - 1
+            st.rerun()
+    with act_r:
+        if st.button("🔄 Mulai Ulang Asesmen", key="wiz_restart", type="primary", width="stretch"):
+            for code in feature_cols:
+                st.session_state["wizard_answers"][code] = 4
+            st.session_state["wizard_step"] = 0
+            st.rerun()
+
+    st.caption(
+        "Hasil ini bukan diagnosis dan tidak digunakan untuk keputusan kepegawaian. "
+        "Bila Anda merasa tertekan, bicarakan dengan atasan, HR, atau profesional kesehatan mental."
+    )
 
 
 def page_metodologi(ctx):
@@ -1161,7 +1263,7 @@ def main():
         st.markdown(
             f"""
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-              <img src="{logo_data_uri()}" alt="UM Indonesia" style="width:40px;height:auto;background:#FFFFFF;border-radius:8px;padding:2px;"/>
+              <img src="{logo_data_uri()}" alt="UM Indonesia" style="width:40px;height:40px;object-fit:cover;background:#FFFFFF;border-radius:50%;padding:2px;"/>
               <div>
                 <div style="font-weight:800;font-size:1.05rem;color:#FFFFFF;">AI-HRM Analytics</div>
                 <div style="font-size:0.74rem;color:#94A3B8;">v{APP_VERSION} · People Intelligence</div>
@@ -1183,8 +1285,21 @@ def main():
         threshold = 0.50
         if is_admin:
             st.markdown("##### Sumber data")
-            uploaded_file = st.file_uploader("Unggah data survei (.xlsx)", type=["xlsx"],
-                                             help="Opsional. Tanpa unggahan, dashboard memakai data bawaan.")
+            source_mode = st.radio(
+                "Pilih sumber data",
+                ["Dataset Bawaan", "Live Google Sheets", "Unggah Excel (.xlsx)"],
+                label_visibility="collapsed",
+            )
+            if source_mode == "Live Google Sheets":
+                uploaded_file = GSHEET_EXPORT_URL
+                if st.button("🔄 Segarkan Data Cloud", width="stretch"):
+                    st.cache_data.clear()
+                    st.rerun()
+            elif source_mode == "Unggah Excel (.xlsx)":
+                uploaded_file = st.file_uploader("Unggah data survei (.xlsx)", type=["xlsx"],
+                                                 help="Opsional. Tanpa unggahan, dashboard memakai data bawaan.")
+            else:
+                uploaded_file = None
             st.download_button("📥 Unduh template survei", data=generate_full_template_excel(),
                                file_name="Template_Survei_Full_Model_GenZ.xlsx", width="stretch",
                                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
