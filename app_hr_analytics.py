@@ -58,6 +58,11 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+GSHEET_EXPORT_URL = (
+    "https://docs.google.com/spreadsheets/d/"
+    "1m3A1l4hdzHl2LvB5KF0dxWoGPzpaS1Bs_U4uXiivJ7c/export?format=xlsx"
+)
+SURVEY_PUBLIC_URL = "https://dadanirwan465.github.io/GenZ_Pulse_Survei/"  # Ganti dengan URL Netlify/GitHub Pages Anda
 # ==============================================================================
 # 1. GAYA VISUAL (CSS)
 # ==============================================================================
